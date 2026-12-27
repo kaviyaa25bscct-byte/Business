@@ -1,35 +1,70 @@
-name: Break Even Calculator Workflow
+application:
+  name: Break-Even Calculator
+  version: 1.0
+  description: >
+    A simple application that helps new business owners
+    calculate how many units they must sell to cover costs.
 
-on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
+settings:
+  currency: INR
+  decimal_places: 2
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+inputs:
+  fixed_costs:
+    label: Fixed Costs
+    type: number
+    default: 10000
+    minimum: 0
 
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
+  variable_cost:
+    label: Variable Cost Per Unit
+    type: number
+    default: 50
+    minimum: 0
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
+  selling_price:
+    label: Selling Price Per Unit
+    type: number
+    default: 100
+    minimum: 0
 
-      - name: Install Dependencies
-        run: |
-          python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then
-            pip install -r requirements.txt
-          fi
+calculations:
+  contribution_per_unit: selling_price - variable_cost
 
-      - name: Check Python Files
-        run: python -m compileall -q Source-Code/python
+  break_even_units: >
+    fixed_costs / (selling_price - variable_cost)
 
-      - name: Workflow Success
-        run: echo "Break-Even Calculator build completed!"
+  total_revenue: selling_price * break_even_units
+
+  total_cost: >
+    fixed_costs + (variable_cost * break_even_units)
+
+outputs:
+  - break_even_units
+  - total_revenue
+  - total_cost
+  - contribution_per_unit
+
+price_scenarios:
+  - name: Low Price
+    selling_price: 80
+
+  - name: Medium Price
+    selling_price: 100
+
+  - name: High Price
+    selling_price: 120
+
+chart:
+  type: line
+  title: Break-Even Analysis
+  x_axis: Units Sold
+  y_axis: Revenue and Total Cost
+  series:
+    - Total Revenue
+    - Total Cost
+
+validation:
+  fixed_costs: "Must be greater than or equal to zero"
+  variable_cost: "Must be greater than or equal to zero"
+  selling_price: "Must be greater than variable cost"
